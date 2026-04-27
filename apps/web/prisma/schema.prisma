@@ -1,0 +1,62 @@
+// Prisma schema for meble-app.
+// The Python CAD service does not touch this database.
+// The Next.js BFF writes here so the UI can hydrate by jobId after a refresh.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id        String   @id
+  fileName  String
+  fileSize  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parts  Part[]
+  steps  AssemblyStep[]
+
+  @@index([createdAt])
+}
+
+model Part {
+  // Composite uniqueness: within a job, groupIndex must be unique.
+  id          String  @id @default(cuid())
+  jobId       String
+  job         Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  // 0-based order as returned to the frontend (panels → other → connectors).
+  groupIndex  Int
+  groupId     String  // stable client-side id, e.g. "group_0"
+  kind        String  // panel | connector | other | unknown
+  quantity    Int
+  dims        Json    // [x, y, z]
+  volume      Float
+  svg         String  @db.Text
+
+  @@unique([jobId, groupIndex])
+  @@index([jobId])
+}
+
+model AssemblyStep {
+  id                    String  @id @default(cuid())
+  jobId                 String
+  job                   Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  stepNumber            Int
+  title                 String
+  description           String  @db.Text
+  partIndices           Json    // number[]
+  contextPartIndices    Json    // number[]
+  partRoles             Json?   // { [index: string]: string }
+  svg                   String? @db.Text
+
+  @@unique([jobId, stepNumber])
+  @@index([jobId])
+}

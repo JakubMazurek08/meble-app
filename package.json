@@ -1,0 +1,21 @@
+{
+  "name": "meble-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STEP/STP furniture to IKEA-style assembly instructions (Next.js + FastAPI + Vercel AI SDK/OpenRouter).",
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "lint": "npm run lint -w web",
+    "db:generate": "npm run db:generate -w web",
+    "db:push": "npm run db:push -w web",
+    "db:migrate": "npm run db:migrate -w web",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down -v"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/.cache
+**/*.log
+.DS_Store
+
+# local env files
+.env
+.env.*
+
